@@ -92,3 +92,21 @@ utilizzabili direttamente dal browser.
   simulatore ufficiale, e resta modificabile a mano (es. importo dello scontrino).
 - Se il percorso passa da tratte non coperte dai dati, l'app lo dice chiaramente
   ("péage non estimé, à saisir") invece di mostrare un importo sbagliato.
+
+## Calcolo automatico (passo 5, 2026-12-02)
+
+- **Itinerario**: risorsa IGN `bdtopo-pgr` (non `bdtopo-osrm`), perché è l'unica che
+  restituisce per ogni tratto `acces_vehicule_leger` ("A péage") e `cpx_gestionnaire`
+  (ASF, AREA, ESCOTA...). Così l'app sa quali gestori incontra il percorso.
+- **Pedaggi**: `npm run peages` scarica i CSV di OpenTollData (ASF, APRR, AREA,
+  COFIROUTE) e produce `data/peages.json` (base derivata, resta sotto ODbL; fonte citata
+  nel piè di pagina). ASF ora copre A7, A9, A54: la nota "in progress" del passo 2 è
+  superata per la zona di Avignon.
+- **Metodo**: per ogni tratto a pedaggio continuo, ingresso = casello più vicino
+  all'inizio (< 1 km), uscita = più vicino alla fine, più le barriere attraversate
+  (< 80 m). Prezzi classe 1 tra caselli consecutivi.
+- **Prove reali da Avignon**: Lyon 23,10 €, Grenoble 23,50 €, Toulouse 34,70 €,
+  Montpellier 6,80 €, Marseille 7,80 €, Nîmes 1,60 €, Orange 1,20 €, Ventoux 0 €.
+  Briançon (ESCOTA, A51) e Chamonix (ATMB) -> "péage non estimé, à saisir".
+- **Carburante**: media delle stazioni nel raggio, ignorando i prezzi più vecchi di
+  15 giorni; date di aggiornamento mostrate sotto il campo.

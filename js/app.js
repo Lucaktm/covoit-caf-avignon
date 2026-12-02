@@ -9,9 +9,15 @@ import {
   lireNombre, ecrireNombre, voitureComplete, voituresCompletes,
   soldesSortieComplete, personnesEnDouble, formaterDate, texteResume, validerImport,
 } from './donnees.js';
+import { suggererAdresses, calculerItineraire, prixCarburant, SIMULATEUR_PEAGES } from './services.js';
+import { texteEstimation } from './peages.js';
 
 // Tutti i dati dell'app. Ogni modifica passa da "enregistrer()".
 let etat = charger(localStorage);
+
+// Indirizzi suggeriti dall'IGN: testo mostrato -> { lon, lat }.
+// Serve a sapere se l'indirizzo scritto è stato scelto dalla lista.
+const suggestions = new Map();
 
 // Campi numerici delle auto (letti con lireNombre).
 const CHAMPS_NOMBRES = ['consommation', 'km', 'prixCarburant', 'peages', 'coutManuel'];
@@ -51,6 +57,23 @@ function options(lista, scelto) {
     + `${echapper(o.libelle)}</option>`).join('');
 }
 
+function texteEtatAdresse(coord) {
+  return coord
+    ? 'Adresse reconnue : calcul automatique possible.'
+    : 'Tapez l\'adresse puis choisissez-la dans la liste pour le calcul automatique.';
+}
+
+// Campo indirizzo con suggerimenti (<datalist>: lista nativa del browser,
+// utilizzabile da tastiera e dai lettori di schermo).
+function htmlAdresse(id, libelle, valore, coord, attributi) {
+  return `
+    <p><label for="${id}">${libelle}</label>
+      <span class="aide" id="${id}-etat">${texteEtatAdresse(coord)}</span>
+      <input id="${id}" type="text" list="${id}-liste" autocomplete="off" aria-describedby="${id}-etat"
+        ${attributi} value="${echapper(valore)}">
+      <datalist id="${id}-liste"></datalist></p>`;
+}
+
 // ---------- Costruzione della pagina ----------
 
 function htmlParticipants() {
@@ -88,8 +111,7 @@ function htmlSortie() {
       <input id="sortie-nom" type="text" data-sortie-champ="nom" value="${echapper(s.nom)}"></p>
     <p><label for="sortie-date">Date</label>
       <input id="sortie-date" type="date" data-sortie-champ="date" value="${echapper(s.date)}"></p>
-    <p><label for="sortie-arrivee">Lieu d'arrivée</label>
-      <input id="sortie-arrivee" type="text" data-sortie-champ="arrivee" value="${echapper(s.arrivee)}"></p>`;
+    ${htmlAdresse('sortie-arrivee', 'Lieu d\'arrivée', s.arrivee, s.arriveeCoord, 'data-sortie-champ="arrivee"')}`;
   return `
     <section aria-labelledby="titre-sortie">
       <h2 id="titre-sortie">2. Sortie</h2>
@@ -104,6 +126,7 @@ function htmlSortie() {
 
 function htmlVoiture(v, numero, s) {
   const p = (champ) => `v-${v.id}-${champ}`; // id unico di ogni campo
+  const info = v.infoAuto || {}; // spiegazioni dell'ultimo calcolo automatico
   // Persone già occupate in un'altra auto della stessa uscita.
   const altrove = new Set(s.voitures.filter((x) => x.id !== v.id)
     .flatMap((x) => [x.conducteur, ...x.passagers]));
@@ -119,6 +142,7 @@ function htmlVoiture(v, numero, s) {
       <label for="${p(`pass-${i}`)}">${echapper(nome)}${occupato ? ' (autre voiture)' : ''}</label></li>`;
   }).join('');
 
+  // "aide" è HTML già protetto (può contenere un link).
   const nombre = (champ, libelle, aide = '') => `
     <p><label for="${p(champ)}">${libelle}</label>
       ${aide ? `<span class="aide" id="${p(champ)}-aide">${aide}</span>` : ''}
@@ -133,8 +157,7 @@ function htmlVoiture(v, numero, s) {
       <fieldset class="sous-groupe"><legend>Passagers</legend>
         ${passagers ? `<ul class="cases">${passagers}</ul>` : '<p>Ajoutez des participants.</p>'}
       </fieldset>
-      <p><label for="${p('depart')}">Point de départ</label>
-        <input id="${p('depart')}" type="text" data-voiture="${v.id}" data-champ="depart" value="${echapper(v.depart)}"></p>
+      ${htmlAdresse(p('depart'), 'Point de départ', v.depart, v.departCoord, `data-voiture="${v.id}" data-champ="depart"`)}
       <p><label for="${p('categorie')}">Catégorie de véhicule</label>
         <select id="${p('categorie')}" data-voiture="${v.id}" data-champ="categorie">${options(CATEGORIES, v.categorie)}</select></p>
       ${nombre('consommation', 'Consommation (L/100 km)')}
@@ -142,9 +165,14 @@ function htmlVoiture(v, numero, s) {
         <select id="${p('carburant')}" data-voiture="${v.id}" data-champ="carburant">${options(CARBURANTS, v.carburant)}</select></p>
       <p class="case"><input type="checkbox" id="${p('allerRetour')}" data-voiture="${v.id}" data-champ="allerRetour" ${v.allerRetour ? 'checked' : ''}>
         <label for="${p('allerRetour')}">Aller-retour</label></p>
-      ${nombre('km', 'Distance aller (km)')}
-      ${nombre('prixCarburant', 'Prix du carburant (€/L)')}
-      ${nombre('peages', 'Péages aller (€)')}
+      <p><button type="button" id="${p('auto')}" data-action="calcul-auto" data-voiture="${v.id}">
+        Calcul automatique</button>
+        <span class="aide">Distance, prix moyen du carburant et péages. Tout reste modifiable.</span></p>
+      ${nombre('km', 'Distance aller (km)', echapper(info.km || ''))}
+      ${nombre('prixCarburant', 'Prix du carburant (€/L)', echapper(info.prix || ''))}
+      ${nombre('peages', 'Péages aller (€)', info.peages
+        ? `${echapper(info.peages)} <a href="${SIMULATEUR_PEAGES}" target="_blank" rel="noopener">Vérifier sur autoroutes.fr</a>`
+        : '')}
       ${nombre('coutManuel', 'Montant réel total (€)', 'Facultatif : remplace le calcul (ex. ticket de caisse).')}
       <p class="cout" data-cout-voiture="${v.id}" aria-live="polite">${htmlCout(v)}</p>
       <button type="button" class="danger" id="${p('suppr')}" data-action="supprimer-voiture" data-voiture="${v.id}">
@@ -155,7 +183,7 @@ function htmlVoiture(v, numero, s) {
 function htmlCout(v) {
   return voitureComplete(v)
     ? `Coût de la voiture : <strong>${formaterEuros(coutVoiture(v, etat.reglages))}</strong>`
-    : 'Coût : à compléter (conducteur, distance, consommation et prix, ou montant réel).';
+    : 'Coût : à compléter (conducteur, distance, consommation, prix et péages, ou montant réel).';
 }
 
 function htmlVoitures() {
@@ -289,6 +317,7 @@ function appliquerChamp(el) {
 
   if (el.dataset.sortieChamp && s) {
     s[el.dataset.sortieChamp] = el.value;
+    if (el.dataset.sortieChamp === 'arrivee') s.arriveeCoord = coordAdresse(el);
     return false;
   }
 
@@ -335,13 +364,106 @@ function appliquerChamp(el) {
     v.passagers = v.passagers.filter((n) => n !== el.value); // non può essere anche passeggero
     return true;
   }
-  v[champ] = el.value; // depart, carburant
+  if (champ === 'depart') {
+    v.depart = el.value;
+    v.departCoord = coordAdresse(el);
+    return false;
+  }
+  v[champ] = el.value; // carburant
   return false;
+}
+
+// Coordinate dell'indirizzo scritto in un campo, se scelto tra i suggerimenti.
+// Aggiorna anche la frase sotto il campo ("Adresse reconnue...").
+function coordAdresse(el) {
+  const coord = suggestions.get(el.value) ?? null;
+  const etatEl = document.getElementById(`${el.id}-etat`);
+  if (etatEl) etatEl.textContent = texteEtatAdresse(coord);
+  return coord;
+}
+
+// Chiede i suggerimenti all'IGN poco dopo che si smette di scrivere
+// (300 ms), per non fare una richiesta a ogni lettera.
+let minuteurAdresse = null;
+function chercherAdresses(el) {
+  clearTimeout(minuteurAdresse);
+  const testo = el.value.trim();
+  if (testo.length < 3 || suggestions.has(el.value)) return;
+  minuteurAdresse = setTimeout(async () => {
+    try {
+      const lista = await suggererAdresses(testo);
+      lista.forEach((a) => suggestions.set(a.libelle, { lon: a.lon, lat: a.lat }));
+      const datalist = document.getElementById(el.getAttribute('list'));
+      if (datalist) {
+        datalist.innerHTML = lista.map((a) => `<option value="${echapper(a.libelle)}"></option>`).join('');
+      }
+    } catch {
+      // Rete assente: niente suggerimenti, si può comunque scrivere a mano.
+    }
+  }, 300);
+}
+
+// ---------- Calcolo automatico di un'auto ----------
+
+function texteDates(min, max) {
+  return min === max ? `le ${formaterDate(min)}` : `entre le ${formaterDate(min)} et le ${formaterDate(max)}`;
+}
+
+async function calculAuto(v) {
+  const s = sortieCourante();
+  if (!v.departCoord || !s.arriveeCoord) {
+    annoncer('Calcul automatique : choisissez dans les listes le point de départ de la voiture '
+      + 'et le lieu d\'arrivée de la sortie.');
+    return;
+  }
+  if (!navigator.onLine) {
+    annoncer('Pas de connexion : saisissez la distance, le prix et les péages à la main.');
+    return;
+  }
+  annoncer('Calcul en cours…');
+  const rayon = etat.reglages.rayonKm || 10;
+  const carburant = CARBURANTS.find((c) => c.id === v.carburant).libelle;
+
+  // Le due richieste partono insieme; se una fallisce, l'altra vale comunque.
+  const [itineraire, prix] = await Promise.allSettled([
+    calculerItineraire(v.departCoord, s.arriveeCoord),
+    prixCarburant(v.departCoord, v.carburant, rayon),
+  ]);
+
+  const info = {};
+  if (itineraire.status === 'fulfilled') {
+    const { km, peages } = itineraire.value;
+    v.km = km;
+    info.km = `Calculé : ${ecrireNombre(km)} km (itinéraire IGN, trajet aller).`;
+    // Se il pedaggio non è stimabile il campo resta vuoto, da riempire a mano.
+    v.peages = peages.montant;
+    info.peages = texteEstimation(peages);
+    info.peagesOk = peages.montant != null;
+  } else {
+    info.km = 'Itinéraire indisponible : saisissez la distance.';
+  }
+  if (prix.status === 'fulfilled' && prix.value) {
+    const r = prix.value;
+    v.prixCarburant = r.prix;
+    info.prix = `Calculé : moyenne ${carburant} de ${r.stations} station(s) à moins de ${rayon} km, `
+      + `prix mis à jour ${texteDates(r.majMin, r.majMax)}.`;
+  } else if (prix.status === 'fulfilled') {
+    info.prix = `Aucun prix ${carburant} récent à moins de ${rayon} km : saisissez le prix ou augmentez le rayon.`;
+  } else {
+    info.prix = 'Prix des carburants indisponible : saisissez le prix.';
+  }
+  v.infoAuto = info;
+  enregistrer();
+  rendre();
+  annoncer(voitureComplete(v)
+    ? `Calcul terminé : ${formaterEuros(coutVoiture(v, etat.reglages))} pour cette voiture.`
+    : 'Calcul terminé : certaines valeurs restent à saisir.');
 }
 
 // Mentre si digita: aggiorna dati e risultati.
 contenu.addEventListener('input', (e) => {
   if (e.target.type === 'checkbox' || e.target.tagName === 'SELECT') return;
+  if (e.target.hasAttribute('list')) chercherAdresses(e.target);
   appliquerChamp(e.target);
   enregistrer();
   rendreResultats();
@@ -426,6 +548,9 @@ contenu.addEventListener('click', (e) => {
       s.voitures = s.voitures.filter((v) => v.id !== bottone.dataset.voiture);
       annoncer('Voiture supprimée.');
       break;
+    case 'calcul-auto':
+      calculAuto(trouverVoiture(bottone.dataset.voiture));
+      return;
     case 'copier':
       copierResume();
       return;

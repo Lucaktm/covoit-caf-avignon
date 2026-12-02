@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serveur.js",
-    "test": "node --test"
+    "test": "node --test",
+    "peages": "node scripts/peages.js"
   }
 }

@@ -112,3 +112,15 @@ th, td { text-align: left; padding: 0.4rem; border-bottom: 1px solid #ccc; }
 }
 /* Il label "Importer" mostra il contorno quando il campo file ha il focus */
 .visuellement-cache:focus-visible + label, input[type="file"]:focus-visible { outline: 3px solid #e07b00; }
+
+/* Link ben riconoscibili: sottolineati e blu scuro */
+a { color: #0b4f8a; text-decoration: underline; }
+
+footer {
+  max-width: 40rem;
+  margin: 2rem auto 0;
+  padding: 0 1rem 2rem;
+  font-size: 1rem;
+  color: #333;
+}
+footer h2 { font-size: 1.1rem; }

@@ -16,6 +16,14 @@ npm start
 
 Poi aprire http://localhost:8000 nel browser. Per fermare il server: `Ctrl+C`.
 
+## Aggiornare i dati dei pedaggi
+
+```
+npm run peages
+```
+
+Rigenera `data/peages.json` dai dati aperti OpenTollData (licenza ODbL).
+
 ## Lanciare i test
 
 ```

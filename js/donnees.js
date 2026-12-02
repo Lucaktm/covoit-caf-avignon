@@ -48,7 +48,8 @@ export function etatVide() {
 export function nouvelleSortie() {
   // Data di oggi in formato AAAA-MM-GG (quello dei campi <input type="date">).
   const oggi = new Date().toISOString().slice(0, 10);
-  return { id: nouvelId(), date: oggi, nom: '', arrivee: '', voitures: [] };
+  // arriveeCoord: { lon, lat } quando l'indirizzo è scelto dai suggerimenti IGN
+  return { id: nouvelId(), date: oggi, nom: '', arrivee: '', arriveeCoord: null, voitures: [] };
 }
 
 export function nouvelleVoiture() {
@@ -66,6 +67,8 @@ export function nouvelleVoiture() {
     prixCarburant: null, // €/litro
     peages: null,        // pedaggi di sola andata in €
     coutManuel: null,    // importo reale (scontrino), facoltativo
+    departCoord: null,   // { lon, lat } del punto di partenza, se riconosciuto
+    infoAuto: null,      // spiegazioni dell'ultimo calcolo automatico
   };
 }
 
@@ -88,6 +91,9 @@ export function ecrireNombre(n) {
 export function voitureComplete(v) {
   if (!v.conducteur) return false;
   if (v.coutManuel != null) return true;
+  // Pedaggio non stimabile automaticamente e non ancora inserito a mano:
+  // meglio non calcolare che dimenticare i pedaggi.
+  if (v.infoAuto?.peagesOk === false && v.peages == null) return false;
   return v.km != null && v.consommation != null && v.prixCarburant != null;
 }
 
