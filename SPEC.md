@@ -60,3 +60,35 @@ arrotondamenti. Spiegami come lanciarli.
 
 ### Come provo l'app
 Avvia un piccolo server locale e dimmi quale indirizzo aprire nel browser.
+
+## Risultati delle verifiche (2026-12-02)
+
+Pagina di prova: `verifiche/index.html` (aprire http://localhost:8000/verifiche/).
+Tutti i servizi rispondono con `Access-Control-Allow-Origin: *`, quindi sono
+utilizzabili direttamente dal browser.
+
+| Servizio | URL | Esito |
+|---|---|---|
+| Indirizzi IGN | `https://data.geopf.fr/geocodage/completion/?text=...` | OK. Restituisce indirizzo completo e coordinate (x = lon, y = lat). |
+| Itinerario IGN | `https://data.geopf.fr/navigation/itineraire?resource=bdtopo-osrm&profile=car...` | OK. Avignon → Briançon: 297,2 km, 271 min, tracciato GeoJSON. Senza chiave. |
+| Carburanti | `https://data.economie.gouv.fr/api/explore/v2.1/catalog/datasets/prix-des-carburants-en-france-flux-instantane-v2/records` con `within_distance(geom, ..., 10km)` | OK. 34 stazioni entro 10 km da Avignon. Campi `<carburante>_prix` e `<carburante>_maj` (data di aggiornamento) per gazole, sp95, e10, sp98, e85, gplc. Prezzo null se la stazione non lo vende. |
+| Pedaggi | file su raw.githubusercontent.com | Accesso tecnico OK, ma vedi licenze qui sotto. |
+
+### Pedaggi: licenze e copertura
+
+- **OpenTollData** (louis2038): dati sotto licenza **ODbL 1.0** (codice AGPL-3.0).
+  Utilizzabile citando la fonte. Copertura insufficiente per il club: AREA completo,
+  ASF "in progress" (A7, A9), COFIROUTE parziale, **ESCOTA assente** (A8, A51).
+- **peagemap** (OzakIOne): `tolls-fr-2026.json`, 579 caselli e 16 624 tariffe di
+  17 concessionari, aggiornato il 2026-11-26. Copertura ottima, ma **il repository
+  non ha nessuna licenza**: per legge tutti i diritti restano all'autore, quindi
+  non possiamo riutilizzarlo senza il suo permesso. I dati sono generati da fonti
+  ufficiali pubbliche (file tariffari di Vinci Autoroutes, APRR su data.gouv.fr).
+
+**Decisione (2026-12-02): stima automatica + verifica manuale.**
+- Fonte automatica: OpenTollData (ODbL, citare la fonte nell'app). Se l'autore di
+  peagemap aggiunge una licenza aperta, si passa a peagemap (copertura migliore).
+- Il pedaggio stimato è sempre segnato "estimation à vérifier", con link al
+  simulatore ufficiale, e resta modificabile a mano (es. importo dello scontrino).
+- Se il percorso passa da tratte non coperte dai dati, l'app lo dice chiaramente
+  ("péage non estimé, à saisir") invece di mostrare un importo sbagliato.

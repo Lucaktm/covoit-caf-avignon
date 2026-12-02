@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification des sources de données</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Stile solo per questa pagina di prova */
+    section { border: 2px solid #444; border-radius: 8px; padding: 0.5rem 1rem; margin: 1rem 0; }
+    button { font-size: 1.125rem; padding: 0.5rem 1rem; cursor: pointer; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f2f2f2; padding: 0.5rem; max-height: 20rem; overflow: auto; }
+    .ok { color: #0a5c0a; font-weight: bold; }
+    .ko { color: #a00000; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Vérification des sources de données</h1>
+    <p>Chaque bouton interroge un service directement depuis le navigateur.
+       Si le résultat est vert, le service répond et autorise l'accès (CORS).</p>
+
+    <!-- data-test indica quale prova lanciare: lo legge verifiche.js -->
+    <section>
+      <h2>1. Adresses (Géoplateforme IGN)</h2>
+      <button type="button" data-test="adresses">Tester</button>
+      <pre aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>2. Itinéraire en voiture (Géoplateforme IGN)</h2>
+      <button type="button" data-test="itineraire">Tester</button>
+      <pre aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>3. Prix des carburants (data.economie.gouv.fr)</h2>
+      <button type="button" data-test="carburants">Tester</button>
+      <pre aria-live="polite"></pre>
+    </section>
+
+    <section>
+      <h2>4. Péages (OpenTollData et peagemap)</h2>
+      <button type="button" data-test="peages">Tester</button>
+      <pre aria-live="polite"></pre>
+    </section>
+  </main>
+  <script type="module" src="verifiche.js"></script>
+</body>
+</html>
