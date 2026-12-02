@@ -369,7 +369,15 @@ function appliquerChamp(el) {
     v.departCoord = coordAdresse(el);
     return false;
   }
-  v[champ] = el.value; // carburant
+  if (champ === 'carburant') {
+    v.carburant = el.value;
+    // Il prezzo calcolato era per l'altro carburante: avvisiamo.
+    if (v.infoAuto?.prix) {
+      v.infoAuto.prix = 'Carburant modifié : relancez le calcul automatique ou corrigez le prix.';
+      return true;
+    }
+    return false;
+  }
   return false;
 }
 

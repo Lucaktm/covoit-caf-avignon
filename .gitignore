@@ -5,3 +5,6 @@ node_modules/
 # File di sistema
 Thumbs.db
 .DS_Store
+
+# Impostazioni locali di Claude Code (permessi personali)
+.claude/settings.local.json
