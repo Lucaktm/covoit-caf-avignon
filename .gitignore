@@ -1,0 +1,7 @@
+# Cartelle e file generati automaticamente, da non salvare in git
+node_modules/
+*.log
+
+# File di sistema
+Thumbs.db
+.DS_Store

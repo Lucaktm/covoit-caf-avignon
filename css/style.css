@@ -1,0 +1,23 @@
+/* Stile di base. Verrà arricchito al passo 5 (interfaccia). */
+
+/* Le dimensioni includono bordi e margini interni: più semplice da gestire. */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* Caratteri grandi: 1.125rem = 18 px circa */
+  font-size: 1.125rem;
+  line-height: 1.5;
+  /* Testo quasi nero su bianco: contrasto molto alto (WCAG AA superato) */
+  color: #111;
+  background: #fff;
+}
+
+main {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1rem;
+}

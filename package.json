@@ -1,0 +1,11 @@
+{
+  "name": "covoit-caf-avignon",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Calcolatore delle spese di car sharing per le uscite del CAF Avignon",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serveur.js",
+    "test": "node --test"
+  }
+}
