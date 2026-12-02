@@ -1,6 +1,8 @@
 # Covoit CAF Avignon
 
 Calcolatore delle spese di car sharing per le uscite del Club Alpin Français di Avignon.
+App online: https://lucaktm.github.io/covoit-caf-avignon/
+
 La specifica completa è in [SPEC.md](SPEC.md).
 
 ## Requisiti
