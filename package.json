@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node scripts/serveur.js",
     "test": "node --test",
-    "peages": "node scripts/peages.js"
+    "peages": "node scripts/peages.js",
+    "icones": "node scripts/icones.js"
   }
 }

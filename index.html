@@ -7,8 +7,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Covoit CAF Avignon</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- PWA: descrizione dell'app installabile, colore della barra, icona iPhone -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0b4f8a">
+  <link rel="apple-touch-icon" href="icones/icone-180.png">
+  <link rel="icon" type="image/png" href="icones/icone-192.png">
   <!-- type="module": permette import/export tra i file JavaScript -->
   <script type="module" src="js/app.js"></script>
+  <!-- Registra il service worker (sw.js): app utilizzabile anche senza rete -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch((e) => console.warn('Service worker non registrato', e));
+    }
+  </script>
 </head>
 <body>
   <main>

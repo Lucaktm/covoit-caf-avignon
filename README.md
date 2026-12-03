@@ -31,3 +31,13 @@ Rigenera `data/peages.json` dai dati aperti OpenTollData (licenza ODbL).
 ```
 npm test
 ```
+
+## App installabile (PWA)
+
+Sul telefono, aprire l'app nel browser e scegliere "Ajouter à l'écran d'accueil"
+(Chrome: menu ⋮, Safari: bottone Condividi). L'app si apre anche senza rete,
+in modalità manuale.
+
+- Le icone si rigenerano con `npm run icones` (disegno in `scripts/icones.js`).
+- Se si aggiunge un file all'app, aggiungerlo alla lista `FILES` in `sw.js` e
+  cambiare `VERSION`. Il test `tests/pwa.test.js` segnala i file dimenticati.

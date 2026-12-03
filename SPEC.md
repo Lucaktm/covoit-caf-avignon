@@ -110,3 +110,45 @@ utilizzabili direttamente dal browser.
   Briançon (ESCOTA, A51) e Chamonix (ATMB) -> "péage non estimé, à saisir".
 - **Carburante**: media delle stazioni nel raggio, ignorando i prezzi più vecchi di
   15 giorni; date di aggiornamento mostrate sotto il campo.
+
+## FASE 2: specifica (decisioni del 2026-12-03)
+
+### Decisioni
+- **Account per tutti**: ogni membro si collega con e-mail + password e trova
+  "Mes sorties", cioè le uscite a cui partecipa. La sessione resta aperta sul telefono.
+- **Conferma e-mail disattivata** all'iscrizione: il servizio e-mail gratuito di
+  Supabase manda pochissime e-mail all'ora. Per "mot de passe oublié" con molti utenti
+  si configurerà un invio e-mail esterno gratuito (es. Brevo).
+- **Ruoli**: `membre` (default), `encadrant`, `admin`. Solo encadrant e admin creano
+  uscite e invitano. L'admin nomina gli encadrants. Il primo admin si imposta a mano
+  con una riga SQL.
+- **Invito**: link o QR con un codice lungo casuale. Chi lo apre si collega (o crea
+  l'account) e viene aggiunto all'uscita. Nessuno può elencare le uscite degli altri.
+- **Stato "payé"**: ogni membro dell'uscita può segnare un rimborso come pagato.
+  L'app mostra chi l'ha segnato e quando, ed è possibile annullare.
+- **Partecipanti senza account**: un'uscita può contenere anche nomi semplici
+  (persona che non usa l'app); restano nel calcolo delle quote.
+- **Saldi**: in modalità condivisa i rimborsi si calcolano per uscita. La modalità
+  locale della Fase 1 resta disponibile senza account.
+
+### Sicurezza e dati personali
+- Chiave pubblica di Supabase nel frontend: è normale, la protezione sta nelle regole
+  RLS (Row Level Security) del database: ognuno legge e modifica solo le uscite di cui
+  fa parte.
+- Dati salvati: nome, e-mail, uscite, auto, punti di partenza. Bottone "Supprimer mon
+  compte". Gli indirizzi di partenza sono visibili solo ai membri dell'uscita.
+- Supabase gratuito mette in pausa il progetto dopo 7 giorni senza attività: basta
+  riaprirlo dal pannello (annotare nel README).
+
+### Passi
+7. **PWA**: manifest, icone, service worker. App installabile e utilizzabile offline
+   in modalità locale.
+8. **Supabase**: tu crei il progetto gratuito (istruzioni passo per passo), io scrivo
+   `supabase/schema.sql` (tabelle, regole RLS, funzioni) da incollare nel SQL editor.
+   Pagina di prova come nel passo 0.
+9. **Account**: inscription, connexion, déconnexion, nome visualizzato, suppression.
+10. **Mes sorties**: l'encadrant crea l'uscita; i membri vedono e modificano auto e
+    partecipanti; calcolo con la logica esistente (`js/calcul.js`).
+11. **Invito**: link + QR, ingresso nell'uscita dopo il login.
+12. **Payé** sui rimborsi + pagina admin per nominare gli encadrants.
+13. **Revisione e pubblicazione**, test, README aggiornato.
