@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vérification Supabase</title>
+  <link rel="stylesheet" href="../css/style.css">
+  <style>
+    /* Stile solo per questa pagina di prova */
+    section { border: 2px solid #444; border-radius: 8px; padding: 0.5rem 1rem; margin: 1rem 0; }
+    pre { white-space: pre-wrap; word-break: break-word; background: #f2f2f2; padding: 0.5rem; }
+  </style>
+  <!-- Libreria Supabase (copia locale, crea la variabile globale "supabase") -->
+  <script src="../js/vendor/supabase.js"></script>
+  <script type="module" src="supabase.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Vérification Supabase (passo 8)</h1>
+    <p>Pagina di prova: controlla che il database risponda e che le regole di sicurezza funzionino.</p>
+
+    <section>
+      <h2>1. Connexion au projet</h2>
+      <p>Senza account: il servizio risponde, la conferma e-mail è disattivata,
+         le tabelle esistono e sono chiuse ai visitatori non collegati.</p>
+      <button type="button" id="b-projet">Tester</button>
+      <pre aria-live="polite" id="r-projet"></pre>
+    </section>
+
+    <section>
+      <h2>2. Compte</h2>
+      <p>Crea un account di prova o collegati. Il nome serve solo all'iscrizione.</p>
+      <label for="email">E-mail</label>
+      <input id="email" type="email" autocomplete="email">
+      <label for="mdp">Mot de passe (8 caractères minimum)</label>
+      <input id="mdp" type="password" autocomplete="current-password">
+      <label for="nom">Nom (inscription)</label>
+      <input id="nom" type="text" autocomplete="name">
+      <p>
+        <button type="button" id="b-inscription">S'inscrire</button>
+        <button type="button" id="b-connexion">Se connecter</button>
+        <button type="button" id="b-deconnexion" class="petit">Se déconnecter</button>
+      </p>
+      <pre aria-live="polite" id="r-compte"></pre>
+    </section>
+
+    <section>
+      <h2>3. Règles de sécurité</h2>
+      <p>Da collegati: si vede il proprio profilo, non si può cambiare il proprio ruolo.
+         Se il ruolo è encadrant o admin: crea un'uscita di prova, aggiunge una persona
+         e un'auto, legge il codice di invito, poi cancella tutto.</p>
+      <button type="button" id="b-regles">Tester</button>
+      <pre aria-live="polite" id="r-regles"></pre>
+    </section>
+  </main>
+</body>
+</html>

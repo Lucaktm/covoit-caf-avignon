@@ -8,7 +8,7 @@
 // Quando si aggiunge un file all'app, aggiungerlo anche a FILES qui sotto
 // e cambiare VERSION, così i telefoni scaricano la nuova lista.
 
-const VERSION = 'covoit-v1';
+const VERSION = 'covoit-v2';
 
 // Percorsi relativi: funzionano sia su localhost sia su GitHub Pages
 // (dove l'app sta in /covoit-caf-avignon/).
@@ -22,6 +22,8 @@ const FILES = [
   'js/donnees.js',
   'js/peages.js',
   'js/services.js',
+  'js/config.js',
+  'js/vendor/supabase.js',
   'data/peages.json',
   'icones/icone-180.png',
   'icones/icone-192.png',
