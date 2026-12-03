@@ -34,7 +34,8 @@ h3 { font-size: 1.2rem; }
 /* Etichette sopra i campi: più leggibili su telefono */
 label { display: block; font-weight: 600; }
 
-input[type="text"], input[type="date"], select, textarea {
+input[type="text"], input[type="date"], input[type="email"], input[type="password"],
+select, textarea {
   display: block;
   width: 100%;
   font: inherit;
@@ -85,6 +86,22 @@ button.petit { min-height: 2.75rem; padding: 0.25rem 0.75rem; font-size: 1rem; b
 .cases li, .case { display: flex; align-items: center; gap: 0.5rem; }
 .cases label, .case label { font-weight: normal; }
 input[type="checkbox"] { width: 1.5rem; height: 1.5rem; margin: 0.4rem 0; }
+
+/* Riquadro "Mon compte": si apre e chiude toccando il titolo */
+details.compte {
+  border: 2px solid #0b4f8a;
+  border-radius: 8px;
+  margin: 1rem 0;
+  padding: 0 1rem;
+}
+details.compte > summary {
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0.6rem 0;   /* zona da toccare alta almeno 44 px */
+}
+details.compte[open] { padding-bottom: 0.5rem; }
+details.compte input[type="email"], details.compte input[type="password"],
+details.compte input[type="text"] { margin-bottom: 0.5rem; }
 
 fieldset.voiture {
   border: 2px solid #0b4f8a;

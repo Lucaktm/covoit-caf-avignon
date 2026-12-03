@@ -12,8 +12,12 @@
   <meta name="theme-color" content="#0b4f8a">
   <link rel="apple-touch-icon" href="icones/icone-180.png">
   <link rel="icon" type="image/png" href="icones/icone-192.png">
+  <!-- Libreria Supabase (account e uscite condivise). "defer": si esegue a pagina
+       letta, prima dei moduli qui sotto che la usano -->
+  <script defer src="js/vendor/supabase.js"></script>
   <!-- type="module": permette import/export tra i file JavaScript -->
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/compte-ui.js"></script>
   <!-- Registra il service worker (sw.js): app utilizzabile anche senza rete -->
   <script>
     if ('serviceWorker' in navigator) {
@@ -25,6 +29,9 @@
   <main>
     <h1>Covoit CAF Avignon</h1>
     <p>Calculez et partagez les frais de covoiturage des sorties du club.</p>
+
+    <!-- Riquadro "Mon compte", costruito da js/compte-ui.js -->
+    <div id="compte"></div>
 
     <!-- Messaggi di conferma, letti anche dai lettori di schermo -->
     <p id="message" class="message" role="status" aria-live="polite"></p>
